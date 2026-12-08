@@ -21,28 +21,51 @@ public class ProductService {
         this.stockMovementRepository = stockMovementRepository;
     }
 
-    public List<ProductResponse> findAll() {
+    public List<ProductResponse> search(String name, Long categoryId) {
         List<Product> products = productRepository.findAll();
         List<ProductResponse> result = new ArrayList<>();
 
         for (Product product : products) {
-            int stock = calculateStock(product.getId());
+            boolean matches = true;
 
-            ProductResponse response = new ProductResponse(
-                    product.getId(),
-                    product.getName(),
-                    product.getSku(),
-                    product.getCategory().getId(),
-                    product.getCategory().getName(),
-                    product.getReorderLevel(),
-                    stock);
+            // Category filter
+            if (categoryId != null) {
+                if (!product.getCategory().getId().equals(categoryId)) {
+                    matches = false;
+                }
+            }
 
-            result.add(response);
+            // Search text
+            if (name != null && !name.isBlank()) {
+                String text = name.toLowerCase();
+                boolean nameMatches = product.getName().toLowerCase().contains(text);
+                boolean skuMatches = product.getSku().toLowerCase().contains(text);
+
+                if (!nameMatches && !skuMatches) {
+                    matches = false;
+                }
+            }
+
+            if (matches) {
+                int stock = calculateStock(product.getId());
+
+                ProductResponse response = new ProductResponse(
+                        product.getId(),
+                        product.getName(),
+                        product.getSku(),
+                        product.getCategory().getId(),
+                        product.getCategory().getName(),
+                        product.getReorderLevel(),
+                        stock);
+
+                result.add(response);
+            }
         }
 
         return result;
     }
 
+    // Current stock = sum of all movements of the product
     private int calculateStock(Long productId) {
         List<StockMovement> movements = stockMovementRepository.findByProductId(productId);
         int total = 0;
