@@ -1,0 +1,56 @@
+package com.warehouse.inventory_api.service;
+
+import com.warehouse.inventory_api.dto.ProductResponse;
+import com.warehouse.inventory_api.entity.Product;
+import com.warehouse.inventory_api.entity.StockMovement;
+import com.warehouse.inventory_api.repository.ProductRepository;
+import com.warehouse.inventory_api.repository.StockMovementRepository;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.stereotype.Service;
+
+@Service
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final StockMovementRepository stockMovementRepository;
+
+    public ProductService(ProductRepository productRepository,
+                          StockMovementRepository stockMovementRepository) {
+        this.productRepository = productRepository;
+        this.stockMovementRepository = stockMovementRepository;
+    }
+
+    public List<ProductResponse> findAll() {
+        List<Product> products = productRepository.findAll();
+        List<ProductResponse> result = new ArrayList<>();
+
+        for (Product product : products) {
+            int stock = calculateStock(product.getId());
+
+            ProductResponse response = new ProductResponse(
+                    product.getId(),
+                    product.getName(),
+                    product.getSku(),
+                    product.getCategory().getId(),
+                    product.getCategory().getName(),
+                    product.getReorderLevel(),
+                    stock);
+
+            result.add(response);
+        }
+
+        return result;
+    }
+
+    private int calculateStock(Long productId) {
+        List<StockMovement> movements = stockMovementRepository.findByProductId(productId);
+        int total = 0;
+
+        for (StockMovement movement : movements) {
+            total = total + movement.getQuantityChange();
+        }
+
+        return total;
+    }
+}
