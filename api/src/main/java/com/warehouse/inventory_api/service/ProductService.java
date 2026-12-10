@@ -84,7 +84,7 @@ public class ProductService {
         Optional<Product> found = productRepository.findById(id);
 
         if (found.isEmpty()) {
-            return null;
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
         }
 
         Product product = found.get();

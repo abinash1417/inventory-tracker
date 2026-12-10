@@ -1,1 +1,3 @@
 com\warehouse\inventory_api\InventoryApiApplication.class
+com\warehouse\inventory_api\exception\GlobalExceptionHandler.class
+com\warehouse\inventory_api\dto\ErrorResponse.class
