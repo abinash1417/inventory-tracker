@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+
+function ProductDetails({ id, onBack }) {
+  const [details, setDetails] = useState(null);
+
+  useEffect(() => {
+    fetch("http://localhost:8080/products/" + id)
+      .then((response) => response.json())
+      .then((data) => setDetails(data));
+  }, [id]);
+
+  if (details === null) {
+    return <p>Loading...</p>;
+  }
+
+  const product = details.product;
+
+  return (
+    <div>
+      <button onClick={onBack}>Back</button>
+
+      <h2>{product.name}</h2>
+      <p>SKU: {product.sku}</p>
+      <p>Category: {product.categoryName}</p>
+      <p>Current stock: {product.currentStock}</p>
+      <p>Reorder level: {product.reorderLevel}</p>
+
+      <h3>Movement history</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {details.movements.map((movement) => (
+            <tr key={movement.id}>
+              <td>{movement.createdAt.replace("T", " ")}</td>
+              <td>{movement.type}</td>
+              <td>{movement.quantityChange}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default ProductDetails;

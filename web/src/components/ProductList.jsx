@@ -1,6 +1,6 @@
 import ProductRow from "./ProductRow";
 
-function ProductList({ products }) {
+function ProductList({ products, onSelect }) {
   return (
     <table>
       <thead>
@@ -9,11 +9,12 @@ function ProductList({ products }) {
           <th>SKU</th>
           <th>Category</th>
           <th>Stock</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
         {products.map((product) => (
-          <ProductRow key={product.id} product={product} />
+          <ProductRow key={product.id} product={product} onSelect={onSelect} />
         ))}
       </tbody>
     </table>

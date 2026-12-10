@@ -4,6 +4,7 @@ import ProductList from "./components/ProductList";
 import SearchBox from "./components/SearchBox";
 import CategoryFilter from "./components/CategoryFilter";
 import LowStockView from "./components/LowStockView";
+import ProductDetails from "./components/ProductDetails";
 
 function App() {
   const [products, setProducts] = useState([]);
@@ -11,6 +12,7 @@ function App() {
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [view, setView] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
 
   // Load the categories once
   useEffect(() => {
@@ -35,6 +37,16 @@ function App() {
       .then((data) => setProducts(data));
   }, [name, categoryId]);
 
+  // A product is selected: show its details only
+  if (selectedId !== null) {
+    return (
+      <div>
+        <h1>Inventory Tracker</h1>
+        <ProductDetails id={selectedId} onBack={() => setSelectedId(null)} />
+      </div>
+    );
+  }
+
   return (
     <div>
       <h1>Inventory Tracker</h1>
@@ -55,11 +67,11 @@ function App() {
             />
           </div>
 
-          <ProductList products={products} />
+          <ProductList products={products} onSelect={setSelectedId} />
         </div>
       )}
 
-      {view === "low" && <LowStockView />}
+      {view === "low" && <LowStockView onSelect={setSelectedId} />}
     </div>
   );
 }

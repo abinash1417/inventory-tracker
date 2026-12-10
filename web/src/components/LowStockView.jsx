@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import ProductList from "./ProductList";
 
-function LowStockView() {
+function LowStockView({ onSelect }) {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
@@ -13,7 +13,7 @@ function LowStockView() {
   return (
     <div>
       <h2>Low stock</h2>
-      <ProductList products={products} />
+      <ProductList products={products} onSelect={onSelect} />
     </div>
   );
 }
