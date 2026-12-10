@@ -44,3 +44,10 @@ button {
   width: 100%;
   margin: 0;
 }
+
+.login-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 320px;
+}
