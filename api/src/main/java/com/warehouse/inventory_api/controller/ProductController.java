@@ -8,6 +8,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.warehouse.inventory_api.dto.ProductDetailsResponse;
 import org.springframework.web.bind.annotation.PathVariable;
+import com.warehouse.inventory_api.dto.MovementRequest;
+import com.warehouse.inventory_api.dto.MovementResponse;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 @RestController
 public class ProductController {
@@ -28,5 +35,11 @@ public class ProductController {
     @GetMapping("/products/{id}")
     public ProductDetailsResponse details(@PathVariable Long id) {
         return productService.findById(id);
+    }
+    @PostMapping("/products/{id}/movements")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MovementResponse addMovement(@PathVariable Long id,
+                                        @Valid @RequestBody MovementRequest request) {
+        return productService.addMovement(id, request);
     }
 }

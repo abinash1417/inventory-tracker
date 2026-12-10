@@ -11,6 +11,11 @@ import org.springframework.stereotype.Service;
 import com.warehouse.inventory_api.dto.MovementResponse;
 import com.warehouse.inventory_api.dto.ProductDetailsResponse;
 import java.util.Optional;
+import com.warehouse.inventory_api.dto.MovementRequest;
+import java.time.LocalDateTime;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
 
 @Service
 public class ProductService {
@@ -100,6 +105,57 @@ public class ProductService {
         }
 
         return new ProductDetailsResponse(productResponse, history);
+    }
+
+    public MovementResponse addMovement(Long productId, MovementRequest request) {
+        Optional<Product> found = productRepository.findById(productId);
+
+        if (found.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+        }
+
+        String type = request.getType();
+        int quantity = request.getQuantity();
+        int change;
+
+        if (type.equals("IN")) {
+            if (quantity <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "IN quantity must be more than 0");
+            }
+            change = quantity;
+        } else if (type.equals("OUT")) {
+            if (quantity <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "OUT quantity must be more than 0");
+            }
+            change = -quantity;
+        } else if (type.equals("ADJUST")) {
+            if (quantity == 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ADJUST quantity cannot be 0");
+            }
+            change = quantity;
+        } else {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "type must be IN, OUT or ADJUST");
+        }
+
+        int currentStock = calculateStock(productId);
+
+        if (currentStock + change < 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stock would go below zero");
+        }
+
+        StockMovement movement = new StockMovement();
+        movement.setProduct(found.get());
+        movement.setType(type);
+        movement.setQuantityChange(change);
+        movement.setCreatedAt(LocalDateTime.now());
+
+        StockMovement saved = stockMovementRepository.save(movement);
+
+        return new MovementResponse(
+                saved.getId(),
+                saved.getType(),
+                saved.getQuantityChange(),
+                saved.getCreatedAt());
     }
 
     // Current stock = sum of all movements of the product
