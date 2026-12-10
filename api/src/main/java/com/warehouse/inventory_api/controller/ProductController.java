@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.warehouse.inventory_api.dto.ProductDetailsResponse;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 public class ProductController {
@@ -21,5 +23,10 @@ public class ProductController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Long categoryId) {
         return productService.search(name, categoryId);
+    }
+
+    @GetMapping("/products/{id}")
+    public ProductDetailsResponse details(@PathVariable Long id) {
+        return productService.findById(id);
     }
 }

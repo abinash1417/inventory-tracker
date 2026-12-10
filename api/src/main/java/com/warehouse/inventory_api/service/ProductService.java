@@ -8,6 +8,9 @@ import com.warehouse.inventory_api.repository.StockMovementRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
+import com.warehouse.inventory_api.dto.MovementResponse;
+import com.warehouse.inventory_api.dto.ProductDetailsResponse;
+import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -63,6 +66,40 @@ public class ProductService {
         }
 
         return result;
+    }
+
+    public ProductDetailsResponse findById(Long id) {
+        Optional<Product> found = productRepository.findById(id);
+
+        if (found.isEmpty()) {
+            return null;
+        }
+
+        Product product = found.get();
+        int stock = calculateStock(product.getId());
+
+        ProductResponse productResponse = new ProductResponse(
+                product.getId(),
+                product.getName(),
+                product.getSku(),
+                product.getCategory().getId(),
+                product.getCategory().getName(),
+                product.getReorderLevel(),
+                stock);
+
+        List<StockMovement> movements =
+                stockMovementRepository.findByProductIdOrderByCreatedAtDesc(id);
+        List<MovementResponse> history = new ArrayList<>();
+
+        for (StockMovement movement : movements) {
+            history.add(new MovementResponse(
+                    movement.getId(),
+                    movement.getType(),
+                    movement.getQuantityChange(),
+                    movement.getCreatedAt()));
+        }
+
+        return new ProductDetailsResponse(productResponse, history);
     }
 
     // Current stock = sum of all movements of the product
