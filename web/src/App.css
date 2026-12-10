@@ -9,3 +9,13 @@ th, td {
   border-bottom: 1px solid #ddd;
   text-align: left;
 }
+
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+input, select {
+  padding: 8px;
+}
