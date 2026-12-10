@@ -194,6 +194,30 @@ public class ProductService {
                 0);
     }
 
+    public List<ProductResponse> findLowStock() {
+        List<Product> products = productRepository.findAll();
+        List<ProductResponse> result = new ArrayList<>();
+
+        for (Product product : products) {
+            int stock = calculateStock(product.getId());
+
+            if (stock < product.getReorderLevel()) {
+                ProductResponse response = new ProductResponse(
+                        product.getId(),
+                        product.getName(),
+                        product.getSku(),
+                        product.getCategory().getId(),
+                        product.getCategory().getName(),
+                        product.getReorderLevel(),
+                        stock);
+
+                result.add(response);
+            }
+        }
+
+        return result;
+    }
+
     // Current stock = sum of all movements of the product
     private int calculateStock(Long productId) {
         List<StockMovement> movements = stockMovementRepository.findByProductId(productId);

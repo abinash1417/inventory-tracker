@@ -49,4 +49,9 @@ public class ProductController {
     public ProductResponse create(@Valid @RequestBody ProductRequest request) {
         return productService.create(request);
     }
+
+    @GetMapping("/products/low-stock")
+    public List<ProductResponse> lowStock() {
+        return productService.findLowStock();
+    }
 }
