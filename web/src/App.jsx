@@ -13,12 +13,15 @@ function App() {
   const [categoryId, setCategoryId] = useState("");
   const [view, setView] = useState("all");
   const [selectedId, setSelectedId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   // Load the categories once
   useEffect(() => {
     fetch("http://localhost:8080/categories")
       .then((response) => response.json())
-      .then((data) => setCategories(data));
+      .then((data) => setCategories(data))
+      .catch(() => setError("Cannot load categories. Is the API running?"));
   }, []);
 
   // Load the products again whenever the search text or category changes
@@ -32,12 +35,26 @@ function App() {
       params.append("categoryId", categoryId);
     }
 
+    setLoading(true);
+    setError("");
+
     fetch("http://localhost:8080/products?" + params.toString())
-      .then((response) => response.json())
-      .then((data) => setProducts(data));
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Request failed");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setProducts(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError("Cannot load products. Is the API running?");
+        setLoading(false);
+      });
   }, [name, categoryId]);
 
-  // A product is selected: show its details only
   if (selectedId !== null) {
     return (
       <div>
@@ -67,7 +84,11 @@ function App() {
             />
           </div>
 
-          <ProductList products={products} onSelect={setSelectedId} />
+          {loading && <p>Loading...</p>}
+          {error !== "" && <p className="error">{error}</p>}
+          {!loading && error === "" && (
+            <ProductList products={products} onSelect={setSelectedId} />
+          )}
         </div>
       )}
 

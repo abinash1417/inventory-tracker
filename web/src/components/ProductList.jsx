@@ -1,6 +1,10 @@
 import ProductRow from "./ProductRow";
 
 function ProductList({ products, onSelect }) {
+  if (products.length === 0) {
+    return <p>No products found.</p>;
+  }
+
   return (
     <table>
       <thead>
