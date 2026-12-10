@@ -3,12 +3,14 @@ import "./App.css";
 import ProductList from "./components/ProductList";
 import SearchBox from "./components/SearchBox";
 import CategoryFilter from "./components/CategoryFilter";
+import LowStockView from "./components/LowStockView";
 
 function App() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [view, setView] = useState("all");
 
   // Load the categories once
   useEffect(() => {
@@ -37,16 +39,27 @@ function App() {
     <div>
       <h1>Inventory Tracker</h1>
 
-      <div className="filters">
-        <SearchBox value={name} onChange={setName} />
-        <CategoryFilter
-          categories={categories}
-          value={categoryId}
-          onChange={setCategoryId}
-        />
+      <div className="tabs">
+        <button onClick={() => setView("all")}>All products</button>
+        <button onClick={() => setView("low")}>Low stock</button>
       </div>
 
-      <ProductList products={products} />
+      {view === "all" && (
+        <div>
+          <div className="filters">
+            <SearchBox value={name} onChange={setName} />
+            <CategoryFilter
+              categories={categories}
+              value={categoryId}
+              onChange={setCategoryId}
+            />
+          </div>
+
+          <ProductList products={products} />
+        </div>
+      )}
+
+      {view === "low" && <LowStockView />}
     </div>
   );
 }

@@ -19,3 +19,14 @@ th, td {
 input, select {
   padding: 8px;
 }
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 8px 14px;
+  cursor: pointer;
+}
