@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
+import MovementForm from "./MovementForm";
 
 function ProductDetails({ id, onBack }) {
   const [details, setDetails] = useState(null);
 
-  useEffect(() => {
+  function loadDetails() {
     fetch("http://localhost:8080/products/" + id)
       .then((response) => response.json())
       .then((data) => setDetails(data));
+  }
+
+  useEffect(() => {
+    loadDetails();
   }, [id]);
 
   if (details === null) {
@@ -24,6 +29,8 @@ function ProductDetails({ id, onBack }) {
       <p>Category: {product.categoryName}</p>
       <p>Current stock: {product.currentStock}</p>
       <p>Reorder level: {product.reorderLevel}</p>
+
+      <MovementForm productId={id} onSaved={loadDetails} />
 
       <h3>Movement history</h3>
       <table>
