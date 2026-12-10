@@ -1,10 +1,16 @@
 package com.warehouse.inventory_api.dto;
 
-import com.warehouse.inventory_api.entity.Category;
+/** Category sent to the client. */
+public class CategoryResponse {
 
-public record CategoryResponse(Long id, String name) {
+    private Long id;
+    private String name;
 
-    public static CategoryResponse from(Category category) {
-        return new CategoryResponse(category.getId(), category.getName());
+    public CategoryResponse(Long id, String name) {
+        this.id = id;
+        this.name = name;
     }
+
+    public Long getId() { return id; }
+    public String getName() { return name; }
 }

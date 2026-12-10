@@ -5,6 +5,7 @@ import com.warehouse.inventory_api.repository.CategoryRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
+/** Reads categories for the filter dropdown. */
 @Service
 public class CategoryService {
 
@@ -16,7 +17,7 @@ public class CategoryService {
 
     public List<CategoryResponse> findAll() {
         return categoryRepository.findAll().stream()
-                .map(CategoryResponse::from)
+                .map(c -> new CategoryResponse(c.getId(), c.getName()))
                 .toList();
     }
 }

@@ -10,6 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
+/** Maps the stock_movement table. quantityChange is positive for IN, negative for OUT. */
 @Entity
 @Table(name = "stock_movement")
 public class StockMovement {
@@ -25,48 +26,27 @@ public class StockMovement {
     @Column(name = "quantity_change")
     private int quantityChange;
 
-    @Column(name = "type")
     private String type;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
-    public StockMovement() {
-    }
+    public StockMovement() { }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Product getProduct() {
-        return product;
-    }
-
-    public void setProduct(Product product) {
+    public StockMovement(Product product, String type, int quantityChange, LocalDateTime createdAt) {
         this.product = product;
-    }
-
-    public int getQuantityChange() {
-        return quantityChange;
-    }
-
-    public void setQuantityChange(int quantityChange) {
-        this.quantityChange = quantityChange;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
         this.type = type;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
+        this.quantityChange = quantityChange;
         this.createdAt = createdAt;
     }
+
+    public Long getId() { return id; }
+    public Product getProduct() { return product; }
+    public void setProduct(Product product) { this.product = product; }
+    public int getQuantityChange() { return quantityChange; }
+    public void setQuantityChange(int quantityChange) { this.quantityChange = quantityChange; }
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 }

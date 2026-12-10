@@ -1,5 +1,7 @@
 package com.warehouse.inventory_api.dto;
 
+
+/** JSON body for every error: status and message. */
 public class ErrorResponse {
 
     private int status;

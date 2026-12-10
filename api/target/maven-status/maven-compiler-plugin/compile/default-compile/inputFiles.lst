@@ -1,3 +1,4 @@
+C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\config\WebConfig.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\controller\CategoryController.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\controller\ProductController.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\dto\CategoryResponse.java
@@ -10,7 +11,10 @@ C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\invent
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\entity\Category.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\entity\Product.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\entity\StockMovement.java
+C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\exception\BadRequestException.java
+C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\exception\ConflictException.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\exception\GlobalExceptionHandler.java
+C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\exception\NotFoundException.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\InventoryApiApplication.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\repository\CategoryRepository.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\repository\ProductRepository.java

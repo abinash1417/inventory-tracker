@@ -1,30 +1,31 @@
 import { useEffect, useState } from "react";
+import { API } from "../api";
 import MovementForm from "./MovementForm";
 
+// One product with its stock, the movement form and the movement history
 function ProductDetails({ id, onBack }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState("");
 
   function loadDetails() {
-    fetch("http://localhost:8080/products/" + id)
+    fetch(API + "/products/" + id)
       .then((response) => {
-        if (!response.ok) {
-          throw new Error("Request failed");
-        }
+        if (!response.ok) throw new Error("Status " + response.status);
         return response.json();
       })
       .then((data) => {
         setDetails(data);
         setError("");
       })
-      .catch(() => setError("Cannot load this product."));
+      .catch((err) => {
+        console.error("Failed to load product", id, err);
+        setError("Cannot load this product.");
+      });
   }
 
-  useEffect(() => {
-    loadDetails();
-  }, [id]);
+  useEffect(loadDetails, [id]);
 
-  if (error !== "") {
+  if (error) {
     return (
       <div>
         <button onClick={onBack}>Back</button>
@@ -32,10 +33,7 @@ function ProductDetails({ id, onBack }) {
       </div>
     );
   }
-
-  if (details === null) {
-    return <p>Loading...</p>;
-  }
+  if (details === null) return <p>Loading...</p>;
 
   const product = details.product;
 
@@ -52,22 +50,19 @@ function ProductDetails({ id, onBack }) {
       <MovementForm productId={id} onSaved={loadDetails} />
 
       <h3>Movement history</h3>
-      {details.movements.length === 0 && <p>No movements yet.</p>}
-      {details.movements.length > 0 && (
+      {details.movements.length === 0 ? (
+        <p>No movements yet.</p>
+      ) : (
         <table>
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Change</th>
-            </tr>
+            <tr><th>Date</th><th>Type</th><th>Change</th></tr>
           </thead>
           <tbody>
-            {details.movements.map((movement) => (
-              <tr key={movement.id}>
-                <td>{movement.createdAt.replace("T", " ")}</td>
-                <td>{movement.type}</td>
-                <td>{movement.quantityChange}</td>
+            {details.movements.map((m) => (
+              <tr key={m.id}>
+                <td>{m.createdAt.replace("T", " ")}</td>
+                <td>{m.type}</td>
+                <td>{m.quantityChange}</td>
               </tr>
             ))}
           </tbody>

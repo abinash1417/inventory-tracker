@@ -1,19 +1,26 @@
 import { useEffect, useState } from "react";
+import { API } from "../api";
 import ProductList from "./ProductList";
 
+// Products below their reorder level
 function LowStockView({ onSelect }) {
   const [products, setProducts] = useState([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:8080/products/low-stock")
+    fetch(API + "/products/low-stock")
       .then((response) => response.json())
-      .then((data) => setProducts(data));
+      .then(setProducts)
+      .catch((err) => {
+        console.error("Failed to load low stock:", err);
+        setError("Cannot load low-stock products.");
+      });
   }, []);
 
   return (
     <div>
       <h2>Low stock</h2>
-      <ProductList products={products} onSelect={onSelect} />
+      {error ? <p className="error">{error}</p> : <ProductList products={products} onSelect={onSelect} />}
     </div>
   );
 }
