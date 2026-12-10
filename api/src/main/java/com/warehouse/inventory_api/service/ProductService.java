@@ -15,6 +15,9 @@ import com.warehouse.inventory_api.dto.MovementRequest;
 import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import com.warehouse.inventory_api.dto.ProductRequest;
+import com.warehouse.inventory_api.entity.Category;
+import com.warehouse.inventory_api.repository.CategoryRepository;
 
 
 @Service
@@ -22,11 +25,15 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final StockMovementRepository stockMovementRepository;
+    private final CategoryRepository categoryRepository;
+
 
     public ProductService(ProductRepository productRepository,
-                          StockMovementRepository stockMovementRepository) {
+                          StockMovementRepository stockMovementRepository,
+                          CategoryRepository categoryRepository) {
         this.productRepository = productRepository;
         this.stockMovementRepository = stockMovementRepository;
+        this.categoryRepository = categoryRepository;
     }
 
     public List<ProductResponse> search(String name, Long categoryId) {
@@ -156,6 +163,35 @@ public class ProductService {
                 saved.getType(),
                 saved.getQuantityChange(),
                 saved.getCreatedAt());
+    }
+
+    public ProductResponse create(ProductRequest request) {
+        Optional<Category> category = categoryRepository.findById(request.getCategoryId());
+
+        if (category.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found");
+        }
+
+        if (productRepository.existsBySku(request.getSku())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "SKU already exists");
+        }
+
+        Product product = new Product();
+        product.setName(request.getName());
+        product.setSku(request.getSku());
+        product.setCategory(category.get());
+        product.setReorderLevel(request.getReorderLevel());
+
+        Product saved = productRepository.save(product);
+
+        return new ProductResponse(
+                saved.getId(),
+                saved.getName(),
+                saved.getSku(),
+                saved.getCategory().getId(),
+                saved.getCategory().getName(),
+                saved.getReorderLevel(),
+                0);
     }
 
     // Current stock = sum of all movements of the product

@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import com.warehouse.inventory_api.dto.ProductRequest;
 
 @RestController
 public class ProductController {
@@ -41,5 +42,11 @@ public class ProductController {
     public MovementResponse addMovement(@PathVariable Long id,
                                         @Valid @RequestBody MovementRequest request) {
         return productService.addMovement(id, request);
+    }
+
+    @PostMapping("/products")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponse create(@Valid @RequestBody ProductRequest request) {
+        return productService.create(request);
     }
 }
