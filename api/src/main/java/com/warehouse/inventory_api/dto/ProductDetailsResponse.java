@@ -2,6 +2,7 @@ package com.warehouse.inventory_api.dto;
 
 import java.util.List;
 
+/** Response of GET /products/{id}: the product plus its movement history. */
 public class ProductDetailsResponse {
 
     private ProductResponse product;

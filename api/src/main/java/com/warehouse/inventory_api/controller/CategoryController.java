@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** HTTP layer for categories. */
 @RestController
 public class CategoryController {
 
@@ -15,6 +16,7 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
+    /** GET /categories: all categories for the filter dropdown. */
     @GetMapping("/categories")
     public List<CategoryResponse> list() {
         return categoryService.findAll();

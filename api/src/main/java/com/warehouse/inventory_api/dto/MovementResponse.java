@@ -2,6 +2,8 @@ package com.warehouse.inventory_api.dto;
 
 import java.time.LocalDateTime;
 
+/** One line of the movement history sent to the client. quantityChange is negative for OUT. */
+
 public class MovementResponse {
 
     private Long id;

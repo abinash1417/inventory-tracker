@@ -1,5 +1,6 @@
 package com.warehouse.inventory_api.dto;
 
+/** A product sent to the client. currentStock is calculated from movements, never stored. */
 public class ProductResponse {
 
     private Long id;
