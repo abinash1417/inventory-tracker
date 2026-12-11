@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.warehouse.inventory_api.InventoryApiApplicationTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.728 s -- in com.warehouse.inventory_api.InventoryApiApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.783 s -- in com.warehouse.inventory_api.InventoryApiApplicationTests
