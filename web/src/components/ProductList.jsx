@@ -1,9 +1,8 @@
 import ProductRow from "./ProductRow";
 
+// Table of products, or a message when there are none (the "empty" state)
 function ProductList({ products, onSelect }) {
-  if (products.length === 0) {
-    return <p>No products found.</p>;
-  }
+  if (products.length === 0) return <p>No products found.</p>;
 
   return (
     <table>
@@ -17,6 +16,7 @@ function ProductList({ products, onSelect }) {
         </tr>
       </thead>
       <tbody>
+        {/* One ProductRow per product */}
         {products.map((product) => (
           <ProductRow key={product.id} product={product} onSelect={onSelect} />
         ))}

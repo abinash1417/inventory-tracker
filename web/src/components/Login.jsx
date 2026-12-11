@@ -14,19 +14,23 @@ const MESSAGES = {
 
 // Login and register form. After success, onAuthStateChanged in App shows the tracker.
 function Login() {
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState("login"); // "login" or "register"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  function handleSubmit() {
+  async function handleSubmit() {
     setError("");
+    // Pick the Firebase function for the current mode
     const action = mode === "login" ? signInWithEmailAndPassword : createUserWithEmailAndPassword;
 
-    action(auth, email, password).catch((err) => {
+    try {
+      await action(auth, email, password); // success: nothing else to do here
+    } catch (err) {
       console.error("Auth error:", err.code); // code only, never the password
+      // Known code -> friendly message, otherwise a generic one
       setError(MESSAGES[err.code] || "Something went wrong. Try again.");
-    });
+    }
   }
 
   const title = mode === "login" ? "Login" : "Register";
@@ -40,6 +44,7 @@ function Login() {
 
       {error && <p className="error">{error}</p>}
 
+      {/* Switch between the login and register forms */}
       <p>
         {mode === "login" ? "No account? " : "Already registered? "}
         <button onClick={() => setMode(mode === "login" ? "register" : "login")}>

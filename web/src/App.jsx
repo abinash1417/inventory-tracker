@@ -15,62 +15,82 @@ function App() {
   const [user, setUser] = useState(undefined); // undefined = checking, null = signed out
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [name, setName] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [view, setView] = useState("all");
-  const [selectedId, setSelectedId] = useState(null);
+  const [name, setName] = useState("");               // search text (shared with SearchBox)
+  const [categoryId, setCategoryId] = useState("");   // selected category ("" = all)
+  const [view, setView] = useState("all");            // "all" or "low"
+  const [selectedId, setSelectedId] = useState(null); // null = list, number = details page
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Watch the login state
+  // Watch the login state; returning the unsubscribe function cleans up when App unmounts
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
-  // Load the categories once signed in
+  // Load the categories once the user is signed in
   useEffect(() => {
-    if (!user) return;
+    if (!user) return; // signed out: request nothing
 
-    fetch(API + "/categories")
-      .then((response) => response.json())
-      .then(setCategories)
-      .catch((err) => {
-        console.error("Failed to load categories:", err);
-        setError("Cannot load categories. Is the API running?");
-      });
+    async function loadCategories() {
+      try {
+        const response = await fetch(API + "/categories");
+        // fetch does not throw on 4xx/5xx, so check it ourselves
+        if (!response.ok) throw new Error("Status " + response.status);
+        setCategories(await response.json());
+      } catch (err) {
+        console.error("Failed to load categories:", err); // for the developer
+        setError("Cannot load categories. Is the API running?"); // for the user
+      }
+    }
+
+    loadCategories();
   }, [user]);
 
-  // Load the products when signed in, and again when a filter changes
+  // Load the products when signed in, and again whenever a filter changes
   useEffect(() => {
     if (!user) return;
 
-    const params = new URLSearchParams();
-    if (name) params.append("name", name);
-    if (categoryId) params.append("categoryId", categoryId);
+    let ignore = false; // set to true if the filters change before this request finishes
 
-    setLoading(true);
-    setError("");
+    async function loadProducts() {
+      setLoading(true);
+      setError("");
 
-    fetch(API + "/products?" + params)
-      .then((response) => {
+      // Build ?name=...&categoryId=... with only the filters that have a value
+      const params = new URLSearchParams();
+      if (name) params.append("name", name);
+      if (categoryId) params.append("categoryId", categoryId);
+
+      try {
+        const response = await fetch(API + "/products?" + params);
         if (!response.ok) throw new Error("Status " + response.status);
-        return response.json();
-      })
-      .then(setProducts)
-      .catch((err) => {
+        const data = await response.json();
+        if (!ignore) setProducts(data); // skip outdated responses
+      } catch (err) {
         console.error("Failed to load products:", err);
-        setError("Cannot load products. Is the API running?");
-      })
-      .finally(() => setLoading(false));
+        if (!ignore) setError("Cannot load products. Is the API running?");
+      } finally {
+        if (!ignore) setLoading(false); // runs on success and on error
+      }
+    }
+
+    loadProducts();
+    return () => { ignore = true; }; // cleanup: mark this request as outdated
   }, [name, categoryId, user]);
 
-  function handleLogout() {
-    signOut(auth);
-    setSelectedId(null);
-    setView("all");
+  // Sign out of Firebase and go back to the first screen
+  async function handleLogout() {
+    try {
+      await signOut(auth);
+      setSelectedId(null);
+      setView("all");
+    } catch (err) {
+      console.error("Logout failed:", err);
+      setError("Could not log out. Try again.");
+    }
   }
 
   if (user === undefined) return <p>Loading...</p>; // still asking Firebase
 
-  // Signed out: show only the login page
+  // Signed out: show only the login page, no data
   if (user === null) {
     return (
       <div>
@@ -102,6 +122,7 @@ function App() {
 
       {view === "all" ? (
         <div>
+          {/* Both filters live here, so they combine in one API call */}
           <div className="filters">
             <SearchBox value={name} onChange={setName} />
             <CategoryFilter categories={categories} value={categoryId} onChange={setCategoryId} />
@@ -109,6 +130,7 @@ function App() {
 
           {loading && <p>Loading...</p>}
           {error && <p className="error">{error}</p>}
+          {/* Show the table only when loaded without an error */}
           {!loading && !error && <ProductList products={products} onSelect={setSelectedId} />}
         </div>
       ) : (

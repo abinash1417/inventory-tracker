@@ -7,24 +7,25 @@ function ProductDetails({ id, onBack }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState("");
 
-  function loadDetails() {
-    fetch(API + "/products/" + id)
-      .then((response) => {
-        if (!response.ok) throw new Error("Status " + response.status);
-        return response.json();
-      })
-      .then((data) => {
-        setDetails(data);
-        setError("");
-      })
-      .catch((err) => {
-        console.error("Failed to load product", id, err);
-        setError("Cannot load this product.");
-      });
+  // Load the product and its history (also called after a movement is saved)
+  async function loadDetails() {
+    try {
+      const response = await fetch(API + "/products/" + id);
+      if (!response.ok) throw new Error("Status " + response.status);
+      setDetails(await response.json());
+      setError("");
+    } catch (err) {
+      console.error("Failed to load product", id, err); // for the developer
+      setError("Cannot load this product."); // for the user
+    }
   }
 
-  useEffect(loadDetails, [id]);
+  // Load when the page opens or the id changes
+  useEffect(() => {
+    loadDetails();
+  }, [id]);
 
+  // Error state: only a Back button and the message
   if (error) {
     return (
       <div>
@@ -33,6 +34,7 @@ function ProductDetails({ id, onBack }) {
       </div>
     );
   }
+  // Loading state
   if (details === null) return <p>Loading...</p>;
 
   const product = details.product;
@@ -47,9 +49,11 @@ function ProductDetails({ id, onBack }) {
       <p>Current stock: {product.currentStock}</p>
       <p>Reorder level: {product.reorderLevel}</p>
 
+      {/* After saving, MovementForm calls loadDetails to refresh stock and history */}
       <MovementForm productId={id} onSaved={loadDetails} />
 
       <h3>Movement history</h3>
+      {/* Empty state */}
       {details.movements.length === 0 ? (
         <p>No movements yet.</p>
       ) : (
@@ -60,6 +64,7 @@ function ProductDetails({ id, onBack }) {
           <tbody>
             {details.movements.map((m) => (
               <tr key={m.id}>
+                {/* "2026-12-08T10:00:00" -> "2026-12-08 10:00:00" */}
                 <td>{m.createdAt.replace("T", " ")}</td>
                 <td>{m.type}</td>
                 <td>{m.quantityChange}</td>

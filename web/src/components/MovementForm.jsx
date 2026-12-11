@@ -7,28 +7,31 @@ function MovementForm({ productId, onSaved }) {
   const [quantity, setQuantity] = useState("");
   const [error, setError] = useState("");
 
-  function handleSave() {
+  async function handleSave() {
     setError("");
 
-    fetch(API + "/products/" + productId + "/movements", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type, quantity: Number(quantity) }),
-    })
-      .then(async (response) => {
-        if (response.ok) {
-          setQuantity("");
-          onSaved(); // reload the details
-          return;
-        }
-        const data = await response.json();
-        console.warn("Movement rejected:", response.status, data.message);
-        setError(data.message);
-      })
-      .catch((err) => {
-        console.error("Failed to save movement:", err);
-        setError("Cannot reach the server");
+    try {
+      const response = await fetch(API + "/products/" + productId + "/movements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, quantity: Number(quantity) }), // the API makes OUT negative
       });
+
+      if (response.ok) {
+        setQuantity(""); // clear the box
+        onSaved(); // ask the parent to reload the details
+        return;
+      }
+
+      // The API answered with an error (400/404/409): show its message on the form
+      const data = await response.json();
+      console.warn("Movement rejected:", response.status, data.message);
+      setError(data.message);
+    } catch (err) {
+      // Network failure, or the response was not JSON
+      console.error("Failed to save movement:", err);
+      setError("Cannot reach the server");
+    }
   }
 
   return (

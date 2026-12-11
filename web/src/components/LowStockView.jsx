@@ -7,14 +7,21 @@ function LowStockView({ onSelect }) {
   const [products, setProducts] = useState([]);
   const [error, setError] = useState("");
 
+  // Load once when the view opens
   useEffect(() => {
-    fetch(API + "/products/low-stock")
-      .then((response) => response.json())
-      .then(setProducts)
-      .catch((err) => {
-        console.error("Failed to load low stock:", err);
-        setError("Cannot load low-stock products.");
-      });
+    async function loadLowStock() {
+      try {
+        const response = await fetch(API + "/products/low-stock");
+        // fetch does not throw on 4xx/5xx, so check it ourselves
+        if (!response.ok) throw new Error("Status " + response.status);
+        setProducts(await response.json());
+      } catch (err) {
+        console.error("Failed to load low stock:", err); // for the developer
+        setError("Cannot load low-stock products."); // for the user
+      }
+    }
+
+    loadLowStock();
   }, []);
 
   return (
