@@ -8,6 +8,8 @@ import com.warehouse.inventory_api.dto.ProductResponse;
 import com.warehouse.inventory_api.service.ProductService;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ProductController {
 
+    private static final Logger log = LoggerFactory.getLogger(ProductController.class);
+
     private final ProductService productService;
 
     public ProductController(ProductService productService) {
@@ -31,32 +35,62 @@ public class ProductController {
     @GetMapping("/products")
     public List<ProductResponse> list(@RequestParam(required = false) String name,
                                       @RequestParam(required = false) Long categoryId) {
-        return productService.search(name, categoryId);
+        try {
+            log.info("GET /products name='{}' categoryId={}", name, categoryId);
+            return productService.search(name, categoryId);
+        } catch (RuntimeException e) {
+            log.error("GET /products failed: {}", e.getMessage());
+            throw e;
+        }
     }
 
     /** GET /products/low-stock: stock below reorder level. */
     @GetMapping("/products/low-stock")
     public List<ProductResponse> lowStock() {
-        return productService.findLowStock();
+        try {
+            log.info("GET /products/low-stock");
+            return productService.findLowStock();
+        } catch (RuntimeException e) {
+            log.error("GET /products/low-stock failed: {}", e.getMessage());
+            throw e;
+        }
     }
 
     /** GET /products/{id}: one product with movement history. */
     @GetMapping("/products/{id}")
     public ProductDetailsResponse details(@PathVariable Long id) {
-        return productService.findById(id);
+        try {
+            log.info("GET /products/{}", id);
+            return productService.findById(id);
+        } catch (RuntimeException e) {
+            log.error("GET /products/{} failed: {}", id, e.getMessage());
+            throw e;
+        }
     }
 
     /** POST /products: create a product (201). */
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse create(@Valid @RequestBody ProductRequest request) {
-        return productService.create(request);
+        try {
+            log.info("POST /products sku={}", request.getSku());
+            return productService.create(request);
+        } catch (RuntimeException e) {
+            log.error("POST /products failed: {}", e.getMessage());
+            throw e;
+        }
     }
 
     /** POST /products/{id}/movements: record IN, OUT or ADJUST (201). */
     @PostMapping("/products/{id}/movements")
     @ResponseStatus(HttpStatus.CREATED)
     public MovementResponse addMovement(@PathVariable Long id, @Valid @RequestBody MovementRequest request) {
-        return productService.addMovement(id, request);
+        try {
+            log.info("POST /products/{}/movements type={}", id, request.getType());
+            return productService.addMovement(id, request);
+        } catch (RuntimeException e) {
+            log.error("POST /products/{}/movements failed: {}", id, e.getMessage());
+            throw e;
+        }
     }
 }

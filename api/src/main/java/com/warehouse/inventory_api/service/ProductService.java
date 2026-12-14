@@ -8,7 +8,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -30,16 +29,24 @@ public class ProductService {
 
     // Search products by name, SKU or category. Both filters are optional.
     public List<ProductResponse> search(String name, Long categoryId) {
-        // No text given -> empty string, which matches every product
-        String text = name == null ? "" : name.trim().toLowerCase();
+        try {
+            // No text given -> empty string, which matches every product
+            String text = name == null ? "" : name.trim().toLowerCase();
 
-        return productRepository.findAll().stream()
-                // Keep the product if no category was given, or if its category matches
-                .filter(p -> categoryId == null || p.getCategory().getId().equals(categoryId))
-                // Keep the product if the text is part of its name or SKU (case-insensitive)
-                .filter(p -> p.getName().toLowerCase().contains(text) || p.getSku().toLowerCase().contains(text))
-                // Convert each product to a response with its calculated stock
-                .map(this::toResponse).toList();
+            List<ProductResponse> result = productRepository.findAll().stream()
+                    // Keep the product if no category was given, or if its category matches
+                    .filter(p -> categoryId == null || p.getCategory().getId().equals(categoryId))
+                    // Keep the product if the text is part of its name or SKU (case-insensitive)
+                    .filter(p -> p.getName().toLowerCase().contains(text) || p.getSku().toLowerCase().contains(text))
+                    // Convert each product to a response with its calculated stock
+                    .map(this::toResponse).toList();
+
+            log.info("Search name='{}' categoryId={} returned {} products", name, categoryId, result.size());
+            return result;
+        } catch (RuntimeException e) {
+            logFailure("Search products", e);
+            throw e;
+        }
     }
 
     // Get one product with its movement history (newest first)
@@ -54,14 +61,10 @@ public class ProductService {
                     .map(m -> new MovementResponse(m.getId(), m.getType(), m.getQuantityChange(), m.getCreatedAt()))
                     .toList();
 
+            log.info("Loaded product {} with {} movements", id, history.size());
             return new ProductDetailsResponse(toResponse(product), history);
-        } catch (NotFoundException e) {
-            // Client asked for an unknown id: expected, so warn only; handler returns 404
-            log.warn("Product {} not found", id);
-            throw e;
-        } catch (DataAccessException e) {
-            // Database problem: unexpected, so log the full stack trace
-            log.error("Database error while loading product {}", id, e);
+        } catch (RuntimeException e) {
+            logFailure("Load product " + id, e);
             throw e;
         }
     }
@@ -93,15 +96,9 @@ public class ProductService {
             StockMovement saved = stockMovementRepository.save(new StockMovement(product, type, change, LocalDateTime.now()));
 
             log.info("Movement {} saved for product {}: {} {}", saved.getId(), productId, type, change);
-
             return new MovementResponse(saved.getId(), saved.getType(), saved.getQuantityChange(), saved.getCreatedAt());
-        } catch (NotFoundException | BadRequestException | ConflictException e) {
-            // Client mistakes: log with context, then rethrow the SAME exception so the handler returns 404/400/409
-            log.warn("Movement rejected for product {}: {}", productId, e.getMessage());
-            throw e;
-        } catch (DataAccessException e) {
-            // Database problem while saving: unexpected, log the full stack trace
-            log.error("Database error while saving movement for product {}", productId, e);
+        } catch (RuntimeException e) {
+            logFailure("Record movement for product " + productId, e);
             throw e;
         }
     }
@@ -124,49 +121,74 @@ public class ProductService {
 
             // A new product has no movements, so its stock is 0
             return toResponse(saved);
-        } catch (NotFoundException | ConflictException e) {
-            // Client mistakes: warn, then rethrow so the handler returns 404/409
-            log.warn("Product not created: {}", e.getMessage());
-            throw e;
-        } catch (DataIntegrityViolationException e) {
-            // Two requests saved the same SKU at the same time; MySQL's unique key rejected one
-            log.warn("Duplicate SKU rejected by the database: {}", request.getSku());
-            throw new ConflictException("SKU already exists");
-        } catch (DataAccessException e) {
-            // Any other database problem: unexpected
-            log.error("Database error while creating product {}", request.getSku(), e);
+        } catch (RuntimeException e) {
+            logFailure("Create product " + request.getSku(), e);
+            // Two requests saved the same SKU at once; MySQL's unique key rejected one -> 409, not 500
+            if (e instanceof DataIntegrityViolationException)
+                throw new ConflictException("SKU already exists");
             throw e;
         }
     }
 
     // Find products whose stock is below their reorder level
     public List<ProductResponse> findLowStock() {
-        return productRepository.findAll().stream()
-                .map(this::toResponse)
-                // Strictly below: stock equal to the reorder level is not low
-                .filter(p -> p.getCurrentStock() < p.getReorderLevel())
-                .toList();
+        try {
+            List<ProductResponse> result = productRepository.findAll().stream()
+                    .map(this::toResponse)
+                    // Strictly below: stock equal to the reorder level is not low
+                    .filter(p -> p.getCurrentStock() < p.getReorderLevel())
+                    .toList();
+
+            log.info("Low-stock check found {} products", result.size());
+            return result;
+        } catch (RuntimeException e) {
+            logFailure("Find low stock", e);
+            throw e;
+        }
     }
 
     // Find a product or throw NotFoundException (404)
     private Product getProduct(Long id) {
-        return productRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Product not found"));
+        try {
+            return productRepository.findById(id)
+                    .orElseThrow(() -> new NotFoundException("Product not found"));
+        } catch (RuntimeException e) {
+            logFailure("Get product " + id, e);
+            throw e;
+        }
     }
 
     // Convert a product to a response DTO, including its calculated stock
     private ProductResponse toResponse(Product p) {
-        return new ProductResponse(
-                p.getId(), p.getName(), p.getSku(),
-                p.getCategory().getId(), p.getCategory().getName(),
-                p.getReorderLevel(), calculateStock(p.getId())
-        );
+        try {
+            return new ProductResponse(
+                    p.getId(), p.getName(), p.getSku(),
+                    p.getCategory().getId(), p.getCategory().getName(),
+                    p.getReorderLevel(), calculateStock(p.getId())
+            );
+        } catch (RuntimeException e) {
+            logFailure("Build response for product " + p.getId(), e);
+            throw e;
+        }
     }
 
     // Current stock = sum of all movements of the product (never stored)
     private int calculateStock(Long productId) {
-        return stockMovementRepository.findByProductId(productId).stream()
-                .mapToInt(StockMovement::getQuantityChange)
-                .sum();
+        try {
+            return stockMovementRepository.findByProductId(productId).stream()
+                    .mapToInt(StockMovement::getQuantityChange)
+                    .sum();
+        } catch (RuntimeException e) {
+            logFailure("Calculate stock for product " + productId, e);
+            throw e;
+        }
+    }
+
+    // One place that decides the log level for every catch block above
+    private void logFailure(String action, RuntimeException e) {
+        if (e instanceof NotFoundException || e instanceof BadRequestException || e instanceof ConflictException)
+            log.warn("{} rejected: {}", action, e.getMessage()); // client mistake: expected
+        else
+            log.error("{} failed", action, e); // unexpected: log the full stack trace
     }
 }

@@ -58,7 +58,14 @@ public class GlobalExceptionHandler {
 
     // One place that logs the rejection and builds the JSON body
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
-        log.warn("{} - {}", status.value(), message);
-        return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
+        try {
+            log.warn("{} - {}", status.value(), message);
+            return ResponseEntity.status(status).body(new ErrorResponse(status.value(), message));
+        } catch (RuntimeException e) {
+            // Building the error body itself failed: log it and still answer with a safe 500
+            log.error("Could not build the error response", e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ErrorResponse(500, "Internal server error"));
+        }
     }
 }

@@ -17,10 +17,16 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**")                    // apply to every endpoint
-                .allowedOrigins(ALLOWED_ORIGIN)       // any other website is blocked by the browser
-                .allowedMethods("GET", "POST");       // the API only uses these two methods
+        try {
+            registry.addMapping("/**")                    // apply to every endpoint
+                    .allowedOrigins(ALLOWED_ORIGIN)       // any other website is blocked by the browser
+                    .allowedMethods("GET", "POST");       // the API only uses these two methods
 
-        log.info("CORS enabled for {}", ALLOWED_ORIGIN);
+            log.info("CORS enabled for {}", ALLOWED_ORIGIN);
+        } catch (RuntimeException e) {
+            // Setup failed: log the stack trace, then rethrow so the app does not start half-configured
+            log.error("CORS setup failed", e);
+            throw e;
+        }
     }
 }

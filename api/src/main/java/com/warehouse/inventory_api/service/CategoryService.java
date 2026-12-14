@@ -5,7 +5,6 @@ import com.warehouse.inventory_api.repository.CategoryRepository;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 /** Reads categories for the filter dropdown. */
@@ -30,9 +29,9 @@ public class CategoryService {
 
             log.info("Loaded {} categories", categories.size());
             return categories;
-        } catch (DataAccessException e) {
-            // Database problem: unexpected, so log the full stack trace and rethrow (handler returns 500)
-            log.error("Database error while loading categories", e);
+        } catch (RuntimeException e) {
+            // Unexpected (e.g. database down): log the full stack trace, then rethrow so the handler returns 500
+            log.error("Loading categories failed", e);
             throw e;
         }
     }
