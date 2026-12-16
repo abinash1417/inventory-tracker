@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
 import { API } from "../api";
+import ErrorMessage from "./ErrorMessage";
+import ListSkeleton from "./ListSkeleton";
 import ProductList from "./ProductList";
 
 // Products below their reorder level
 function LowStockView({ onSelect }) {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(null); // null = still loading
   const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0); // "Try again" adds 1, which reloads
 
-  // Load once when the view opens
+  // Load when the view opens, and again on "Try again"
   useEffect(() => {
     async function loadLowStock() {
+      setError("");
       try {
         const response = await fetch(API + "/products/low-stock");
         // fetch does not throw on 4xx/5xx, so check it ourselves
@@ -22,13 +26,18 @@ function LowStockView({ onSelect }) {
     }
 
     loadLowStock();
-  }, []);
+  }, [attempt]);
+
+  if (error) return <ErrorMessage message={error} onRetry={() => setAttempt(attempt + 1)} />;
+  if (products === null) return <ListSkeleton />;
 
   return (
-    <div>
-      <h2>Low stock</h2>
-      {error ? <p className="error">{error}</p> : <ProductList products={products} onSelect={onSelect} />}
-    </div>
+    <ProductList
+      products={products}
+      onSelect={onSelect}
+      emptyTitle="Nothing is low on stock"
+      emptyText="Every product is at or above its reorder level."
+    />
   );
 }
 
