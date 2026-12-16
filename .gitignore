@@ -1,0 +1,17 @@
+# Java / Maven
+target/
+
+# Node / React
+node_modules/
+dist/
+
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+application-local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/

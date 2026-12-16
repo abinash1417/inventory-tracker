@@ -1,1 +1,6 @@
+com\warehouse\inventory_api\exception\NotFoundException.class
+com\warehouse\inventory_api\exception\BadRequestException.class
+com\warehouse\inventory_api\exception\ConflictException.class
+com\warehouse\inventory_api\dto\ErrorResponse.class
 com\warehouse\inventory_api\InventoryApiApplication.class
+com\warehouse\inventory_api\exception\GlobalExceptionHandler.class
