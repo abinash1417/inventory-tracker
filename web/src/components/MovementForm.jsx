@@ -130,7 +130,7 @@ function MovementForm({ productId, onSaved }) {
           {/* Always on the page, so screen readers announce the message when it appears */}
           <div role="status">
             {saved && (
-              <p className="mt-3 flex items-center gap-2 text-green-800">
+              <p className="mt-3 flex items-center gap-2 text-green-800 dark:text-green-400">
                 <CircleCheckIcon className="size-4" /> Movement saved.
               </p>
             )}

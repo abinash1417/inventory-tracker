@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeftIcon } from "lucide-react";
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { API } from "../api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,8 +9,10 @@ import MovementForm from "./MovementForm";
 import MovementHistory from "./MovementHistory";
 import StockBadge from "./StockBadge";
 
-// One product with its stock, the movement form and the movement history
-function ProductDetails({ id, onBack }) {
+// One product with its stock, the movement form, the movement history, and Edit/Delete.
+// version changes after an edit elsewhere (the dialog lives in App), which reloads the details.
+// Going back is done with the breadcrumb in the top bar (App).
+function ProductDetails({ id, version: outsideVersion, onEdit, onDelete }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0); // adding 1 reloads the details
@@ -30,27 +32,33 @@ function ProductDetails({ id, onBack }) {
     }
 
     loadDetails();
-  }, [id, version]);
+  }, [id, version, outsideVersion]);
 
   const reload = () => setVersion((v) => v + 1);
   const product = details?.product;
 
   return (
     <div className="space-y-4">
-      <Button variant="ghost" className="-ml-2.5" onClick={onBack}>
-        <ArrowLeftIcon data-icon="inline-start" /> Back to products
-      </Button>
-
       {error && <ErrorMessage message={error} onRetry={reload} />}
       {!error && !details && <ListSkeleton />}
 
       {!error && details && (
         <>
-          <div>
-            <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-semibold tracking-tight">
-              {product.name} <StockBadge product={product} />
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">SKU {product.sku} · {product.categoryName}</p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl font-semibold tracking-tight">
+                {product.name} <StockBadge product={product} />
+              </h1>
+              <p className="mt-1 text-sm text-muted-foreground">SKU {product.sku} · {product.categoryName}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" className="h-10" onClick={() => onEdit(product)}>
+                <PencilIcon data-icon="inline-start" /> Edit
+              </Button>
+              <Button variant="destructive" className="h-10" onClick={() => onDelete(product)}>
+                <Trash2Icon data-icon="inline-start" /> Delete
+              </Button>
+            </div>
           </div>
 
           <div className="grid items-start gap-4 lg:grid-cols-3">

@@ -1,9 +1,11 @@
+import { MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TableCell, TableRow } from "@/components/ui/table";
 import StockBadge from "./StockBadge";
 
-// One table row for one product
-function ProductRow({ product, onSelect }) {
+// One table row for one product: View opens the details, the menu holds Edit and Delete
+function ProductRow({ product, onSelect, onEdit, onDelete }) {
   return (
     <TableRow>
       <TableCell className="px-3 py-3 whitespace-normal sm:px-4">
@@ -24,8 +26,18 @@ function ProductRow({ product, onSelect }) {
         </span>
       </TableCell>
       <TableCell className="pr-3 text-right sm:pr-4">
-        {/* Tell the parent which product was clicked */}
-        <Button variant="outline" aria-label={"View " + product.name} onClick={() => onSelect(product.id)}>View</Button>
+        <span className="inline-flex items-center gap-1">
+          <Button variant="outline" aria-label={"View " + product.name} onClick={() => onSelect(product.id)}>View</Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-lg" aria-label={"More actions for " + product.name}><MoreHorizontalIcon /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => onEdit(product)}><PencilIcon /> Edit</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onSelect={() => onDelete(product)}><Trash2Icon /> Delete</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </span>
       </TableCell>
     </TableRow>
   );

@@ -1,23 +1,28 @@
+import { BoxesIcon, PackageIcon, PackageXIcon, TriangleAlertIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { isLow, isOut } from "../stock";
 
-// Three totals at the top of the dashboard. products is null until it has loaded.
+
+// Four totals at the top of the dashboard. products is null until it has loaded.
 function SummaryCards({ products }) {
   const cards = [
-    { label: "Products", count: products?.length },
-    // Same rule as the API: strictly below the reorder level
-    { label: "Low stock", count: products?.filter((p) => p.currentStock < p.reorderLevel).length, alert: "text-amber-700" },
-    { label: "Out of stock", count: products?.filter((p) => p.currentStock === 0).length, alert: "text-red-700" },
+    { label: "Products", count: products?.length, icon: PackageIcon },
+    { label: "Units in stock", count: products?.reduce((sum, p) => sum + p.currentStock, 0), icon: BoxesIcon },
+    { label: "Low stock", count: products?.filter(isLow).length, icon: TriangleAlertIcon, alert: "text-amber-700 dark:text-amber-400" },
+    { label: "Out of stock", count: products?.filter(isOut).length, icon: PackageXIcon, alert: "text-red-700 dark:text-red-400" },
   ];
 
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-4">
-      {cards.map((card) => (
-        <Card key={card.label}>
-          <CardContent className="px-3 sm:px-4">
-            <p className="text-xs text-muted-foreground sm:text-sm">{card.label}</p>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {cards.map(({ label, count, icon: Icon, alert }) => (
+        <Card key={label}>
+          <CardContent className="px-4">
+            <p className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
+              {label} <Icon className="size-4" aria-hidden="true" />
+            </p>
             {/* Colour the number only when there is something to act on */}
-            <p className={"mt-1 text-2xl font-semibold tabular-nums sm:text-3xl " + (card.count > 0 && card.alert ? card.alert : "")}>
-              {card.count ?? "–"}
+            <p className={"mt-1 text-2xl font-semibold tabular-nums sm:text-3xl " + (count > 0 && alert ? alert : "")}>
+              {count?.toLocaleString() ?? "–"}
             </p>
           </CardContent>
         </Card>

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
 import { SmokeCanvas } from "@/components/ui/smoke-canvas";
 import { Spinner } from "@/components/ui/spinner";
+import ThemeToggle from "./ThemeToggle";
 
 // Text that differs between the two modes
 const TEXT = {
@@ -100,9 +101,10 @@ function Login() {
 
   return (
     // Split screen: smoke on the left (a banner on top on small screens), form on the right.
-    <main className="grid min-h-svh grid-rows-[auto_1fr] bg-sky-100 lg:grid-cols-2 lg:grid-rows-1">
-      <section className="relative h-32 overflow-hidden bg-sky-200 text-slate-900 sm:h-48 lg:h-auto">
-        <SmokeCanvas />
+    <main className="grid min-h-svh grid-rows-[auto_1fr] bg-sky-100 dark:bg-background lg:grid-cols-2 lg:grid-rows-1">
+      <section className="relative h-32 overflow-hidden bg-sky-200 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:h-48 lg:h-auto">
+        {/* The smoke is drawn light blue; dimmed in dark mode so the text stays readable */}
+        <SmokeCanvas className="dark:opacity-25" />
         {/* pointer-events-none: the pointer still stirs the smoke under the text */}
         <div className="pointer-events-none relative flex h-full flex-col items-center justify-center p-6 text-center">
           <p className="text-3xl font-semibold tracking-tight lg:text-5xl">Inventory Tracker</p>
@@ -112,7 +114,8 @@ function Login() {
         </div>
       </section>
 
-      <section className="flex items-center justify-center p-4 py-8">
+      <section className="relative flex items-center justify-center p-4 py-8">
+        <ThemeToggle className="absolute top-3 right-3" />
         <Card className="w-full max-w-sm shadow-lg [--card-spacing:--spacing(6)]">
           <CardHeader>
             <CardTitle className="text-xl"><h1>{text.title}</h1></CardTitle>

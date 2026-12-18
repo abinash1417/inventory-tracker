@@ -33,7 +33,7 @@ function MovementHistory({ movements }) {
                 <TableRow key={m.id}>
                   <TableCell className="py-3 whitespace-normal text-muted-foreground">{formatDate(m.createdAt)}</TableCell>
                   <TableCell><Badge variant="secondary">{MOVEMENT_TYPES[m.type]}</Badge></TableCell>
-                  <TableCell className={"text-right font-medium tabular-nums " + (m.quantityChange > 0 ? "text-green-800" : "text-red-700")}>
+                  <TableCell className={"text-right font-medium tabular-nums " + (m.quantityChange > 0 ? "text-green-800 dark:text-green-400" : "text-red-700 dark:text-red-400")}>
                     {m.quantityChange > 0 ? "+" + m.quantityChange : m.quantityChange}
                   </TableCell>
                 </TableRow>

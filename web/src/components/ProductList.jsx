@@ -4,7 +4,7 @@ import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components
 import ProductRow from "./ProductRow";
 
 // Table of products, or a message when there are none (the "empty" state)
-function ProductList({ products, onSelect, emptyTitle, emptyText }) {
+function ProductList({ products, onSelect, onEdit, onDelete, emptyTitle, emptyText }) {
   if (products.length === 0) {
     return (
       <Empty className="bg-card py-12 ring-1 ring-foreground/10">
@@ -33,7 +33,7 @@ function ProductList({ products, onSelect, emptyTitle, emptyText }) {
         <TableBody>
           {/* One ProductRow per product */}
           {products.map((product) => (
-            <ProductRow key={product.id} product={product} onSelect={onSelect} />
+            <ProductRow key={product.id} product={product} onSelect={onSelect} onEdit={onEdit} onDelete={onDelete} />
           ))}
         </TableBody>
       </Table>
