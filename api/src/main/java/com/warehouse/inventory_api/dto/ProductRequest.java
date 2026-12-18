@@ -3,14 +3,17 @@ package com.warehouse.inventory_api.dto;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-/** Input for POST /products. Bean Validation turns a bad field into a 400. */
+/** Input for POST and PUT /products. Bean Validation turns a bad field into a 400. */
 public class ProductRequest {
 
     @NotBlank(message = "name is required")
+    @Size(max = 150, message = "name must be 150 characters or less")
     private String name;
 
     @NotBlank(message = "sku is required")
+    @Size(max = 50, message = "sku must be 50 characters or less")
     private String sku;
 
     @NotNull(message = "categoryId is required")

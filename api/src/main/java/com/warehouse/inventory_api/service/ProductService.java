@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Business rules for products and stock movements. */
 @Service
@@ -126,6 +127,51 @@ public class ProductService {
             // Two requests saved the same SKU at once; MySQL's unique key rejected one -> 409, not 500
             if (e instanceof DataIntegrityViolationException)
                 throw new ConflictException("SKU already exists");
+            throw e;
+        }
+    }
+
+    // Update name, SKU, category and reorder level (stock is changed only through movements)
+    public ProductResponse update(Long id, ProductRequest request) {
+        try {
+            Product product = getProduct(id);
+
+            Category category = categoryRepository.findById(request.getCategoryId())
+                    .orElseThrow(() -> new NotFoundException("Category not found"));
+
+            // SKU must stay unique, but the product may keep its own SKU
+            if (productRepository.existsBySkuAndIdNot(request.getSku(), id))
+                throw new ConflictException("SKU already exists");
+
+            product.setName(request.getName());
+            product.setSku(request.getSku());
+            product.setCategory(category);
+            product.setReorderLevel(request.getReorderLevel());
+            Product saved = productRepository.save(product);
+
+            log.info("Product {} updated", id);
+            return toResponse(saved);
+        } catch (RuntimeException e) {
+            logFailure("Update product " + id, e);
+            if (e instanceof DataIntegrityViolationException)
+                throw new ConflictException("SKU already exists");
+            throw e;
+        }
+    }
+
+    // Delete a product and its movement history in one transaction
+    @Transactional
+    public void delete(Long id) {
+        try {
+            Product product = getProduct(id);
+
+            // The FK has no ON DELETE CASCADE, so the history must go first
+            stockMovementRepository.deleteByProductId(id);
+            productRepository.delete(product);
+
+            log.info("Product {} deleted with its movements", id);
+        } catch (RuntimeException e) {
+            logFailure("Delete product " + id, e);
             throw e;
         }
     }

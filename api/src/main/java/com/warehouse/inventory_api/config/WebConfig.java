@@ -20,7 +20,7 @@ public class WebConfig implements WebMvcConfigurer {
         try {
             registry.addMapping("/**")                    // apply to every endpoint
                     .allowedOrigins(ALLOWED_ORIGIN)       // any other website is blocked by the browser
-                    .allowedMethods("GET", "POST");       // the API only uses these two methods
+                    .allowedMethods("GET", "POST", "PUT", "DELETE"); // full CRUD
 
             log.info("CORS enabled for {}", ALLOWED_ORIGIN);
         } catch (RuntimeException e) {

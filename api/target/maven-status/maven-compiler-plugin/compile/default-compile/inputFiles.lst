@@ -1,6 +1,7 @@
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\config\WebConfig.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\controller\CategoryController.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\controller\ProductController.java
+C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\dto\CategoryRequest.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\dto\CategoryResponse.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\dto\ErrorResponse.java
 C:\Users\BOSS\Downloads\inventory-tracker\api\src\main\java\com\warehouse\inventory_api\dto\MovementRequest.java

@@ -11,4 +11,7 @@ public interface StockMovementRepository extends JpaRepository<StockMovement, Lo
 
     /** Movement history of a product, newest first. */
     List<StockMovement> findByProductIdOrderByCreatedAtDesc(Long productId);
+
+    /** Removes a product's history before the product itself is deleted (the FK has no cascade). */
+    void deleteByProductId(Long productId);
 }

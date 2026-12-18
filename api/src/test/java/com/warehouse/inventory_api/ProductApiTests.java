@@ -1,7 +1,9 @@
 package com.warehouse.inventory_api;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -100,5 +102,63 @@ class ProductApiTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated());
+    }
+
+    // 200: PUT changes the fields; stock is untouched (it comes from movements)
+    @Test
+    void updateProduct_returns200() throws Exception {
+        // Stock before the edit, read from the API (the local data may differ from the seed)
+        String before = mockMvc.perform(get("/products/1")).andReturn().getResponse().getContentAsString();
+        int stock = Integer.parseInt(before.replaceAll(".*\"currentStock\":(-?\\d+).*", "$1"));
+        String body = "{\"name\":\"Claw Hammer XL\",\"sku\":\"HAM-001\",\"categoryId\":2,\"reorderLevel\":12}";
+
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Claw Hammer XL"))
+                .andExpect(jsonPath("$.categoryName").value("Safety"))
+                .andExpect(jsonPath("$.reorderLevel").value(12))
+                .andExpect(jsonPath("$.currentStock").value(stock));
+    }
+
+    // 409: PUT with the SKU of another product (DRL-002 belongs to product 2)
+    @Test
+    void updateProductWithOtherSku_returns409() throws Exception {
+        String body = "{\"name\":\"Claw Hammer\",\"sku\":\"DRL-002\",\"categoryId\":1,\"reorderLevel\":10}";
+
+        mockMvc.perform(put("/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("SKU already exists"));
+    }
+
+    // 404: PUT on a product that does not exist
+    @Test
+    void updateUnknownProduct_returns404() throws Exception {
+        String body = "{\"name\":\"X\",\"sku\":\"X-1\",\"categoryId\":1,\"reorderLevel\":0}";
+
+        mockMvc.perform(put("/products/9999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isNotFound());
+    }
+
+    // 204: DELETE removes the product and its movements, so GET then answers 404
+    @Test
+    void deleteProduct_returns204() throws Exception {
+        mockMvc.perform(delete("/products/1"))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/products/1"))
+                .andExpect(status().isNotFound());
+    }
+
+    // 404: DELETE on a product that does not exist
+    @Test
+    void deleteUnknownProduct_returns404() throws Exception {
+        mockMvc.perform(delete("/products/9999"))
+                .andExpect(status().isNotFound());
     }
 }

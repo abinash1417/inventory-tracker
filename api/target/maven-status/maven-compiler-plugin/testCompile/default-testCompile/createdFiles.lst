@@ -1,2 +1,3 @@
 com\warehouse\inventory_api\ProductApiTests.class
 com\warehouse\inventory_api\InventoryApiApplicationTests.class
+com\warehouse\inventory_api\CategoryApiTests.class
